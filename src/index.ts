@@ -11,6 +11,18 @@ if (config.isVercel) {
   app.set("trust proxy", 1);
 }
 
+app.use((req, _res, next) => {
+  const url = req.url ?? "";
+  if (url === "/api") {
+    req.url = "/";
+  } else if (url.startsWith("/api/")) {
+    req.url = url.slice(4);
+  } else if (url.startsWith("/api?")) {
+    req.url = `/${url.slice(4)}`;
+  }
+  next();
+});
+
 const limiter = rateLimit({
   windowMs: config.rateLimitWindowMs,
   limit: config.rateLimitMax,
